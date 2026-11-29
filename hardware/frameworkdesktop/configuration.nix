@@ -32,6 +32,7 @@
   boot.loader.grub.device = "nodev";
   boot.loader.grub.enableCryptodisk = true;
   boot.loader.grub.efiSupport = true;
+  boot.loader.grub.configurationLimit = 10;
 
   boot.initrd.luks.devices = {
     root = {
