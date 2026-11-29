@@ -192,7 +192,8 @@
         ".config/waybar/config.jsonc"               = "waybar/config.jsonc";
         ".config/waybar/style.css"                  = "waybar/style.css";
         ".config/dunst/dunstrc"                     = "dunst/dunstrc";
-        ".pi/agent/models.json"                     = "pi/agent/models.json";
+        ".pi/agent/keybindings.json"                = "pi/agent/keybindings.json";
+        ".pi/agent/extensions/vim-mode.ts"          = "pi/agent/extensions/vim-mode.ts";
       } // {
         # jai's default config strips *_API_KEY, so re-export it.
         #
