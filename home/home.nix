@@ -194,8 +194,17 @@
         ".config/dunst/dunstrc"                     = "dunst/dunstrc";
         ".pi/agent/models.json"                     = "pi/agent/models.json";
       } // {
-        # jai's default config strips *_API_KEY, so re-export it
-        ".jai/pi.conf".text = "conf .defaults\nsetenv OPENROUTER_API_KEY=\${OPENROUTER_API_KEY}\n";
+        # jai's default config strips *_API_KEY, so re-export it.
+        #
+        # Also expose the directory containing the Wayland socket hard link
+        # created by the pi wrapper below.  jai's `dir` option only accepts
+        # directories, so exposing the socket directly would require sharing
+        # all of $XDG_RUNTIME_DIR (including D-Bus and Docker sockets).
+        ".jai/pi.conf".text = ''
+          conf .defaults
+          setenv OPENROUTER_API_KEY=''${OPENROUTER_API_KEY}
+          dir! ''${XDG_RUNTIME_DIR}/pi-clipboard
+        '';
       };
 
   # Launcher
@@ -216,10 +225,28 @@
       source ~/.old_zshrc
 
       # Run pi inside a jai jail and inject the OpenRouter
-      # API key from sops-nix as an environment variable. 
+      # API key from sops-nix as an environment variable.
       pi() {
-        OPENROUTER_API_KEY="$(cat ${config.sops.secrets."openrouter_api_key".path})" \
-          command jai pi "$@"
+        local runtime_dir="''${XDG_RUNTIME_DIR:-/run/user/$UID}"
+        local clip_dir="$runtime_dir/pi-clipboard"
+        local wayland_socket="''${WAYLAND_DISPLAY:-wayland-0}"
+
+        # WAYLAND_DISPLAY may already be an absolute socket path.
+        [[ $wayland_socket = /* ]] || wayland_socket="$runtime_dir/$wayland_socket"
+
+        # jai can only export directories.  Hard-link the compositor's
+        # Wayland socket into a directory that pi.conf exposes. This gives 
+        # wl-copy/wl-paste clipboard access without the rest of
+        # $XDG_RUNTIME_DIR.
+        mkdir -p "$clip_dir"
+        local -a jail_env=( "OPENROUTER_API_KEY=$(cat ${config.sops.secrets."openrouter_api_key".path})" )
+        if [[ -S $wayland_socket ]] && ln -f "$wayland_socket" "$clip_dir/wayland"; then
+          jail_env+=( "WAYLAND_DISPLAY=$clip_dir/wayland" )
+        else
+          rm -f "$clip_dir/wayland"
+        fi
+
+        command env -u WAYLAND_DISPLAY "''${jail_env[@]}" jai pi "$@"
       }
     '';
     enable = true;
