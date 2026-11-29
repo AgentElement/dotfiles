@@ -133,8 +133,12 @@
     }
   ];
 
-  # Enable mullvad
-  services.mullvad-vpn.enable = true;
+
+  # eddie (airvpn)
+  environment.systemPackages = [ pkgs.eddie ];
+  boot.kernelModules = [ "tun" ];
+  services.resolved.enable = true;
+  security.polkit.enablePkexecWrapper = true;
 
   virtualisation.docker = {
     enable = true;
