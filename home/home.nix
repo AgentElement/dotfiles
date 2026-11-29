@@ -96,6 +96,8 @@
     swappy              # Snapshot editor tool
     pavucontrol         # Volume control
     blueman             # Bluetooth control
+    ungoogled-chromium  # Chromium-based browser
+    klayout             # VLSI layout
 
     # Devtools
     rustup                                      # rust
