@@ -9,6 +9,7 @@
 {
   imports = [
     ./firefox.nix
+    ./pi.nix
   ];
 
   home.username = "agentelement";
@@ -24,131 +25,8 @@
     ];
   };
 
-  home.packages = with pkgs; [
-    # CLI tools
-    zsh                 # Shell
-    fastfetch           # Pretty system fetch
-    lsd                 # Pretty ls
-    bat                 # Pretty cat
-    delta               # Pretty diff
-    dust                # Pretty du
-    zoxide              # Fuzzy file navigation
-    bottom              # System monitor
-    traceroute          # traceroute
-    nmap                # Network scanner
-    zip                 # Make zip archives
-    unzip               # Unmake zip archives
-    pciutils            # lspci
-    usbutils            # lsusb
-    fd                  # Fuzzy find
-    ripgrep             # Fuzzy grep
-    jq                  # JSON processor
-    calcurse            # Calendar
-    pdftk               # PDF toolkit
-    pandoc              # Document converter
-    imagemagick         # Image manipulation suite
-    playerctl           # Manage media players implementing the MPRIS dbus spec
-    android-file-transfer# Transfer files from android devices.
-    macchanger          # Spoof MACs
-    smartmontools       # smartctl
-    beancount           # accounting software
-    wireguard-tools     # wg and wg-quick
-    nvme-cli            # nvme
-    pi-coding-agent     # LLM programming assistant
-    ffmpeg              # godlike media tool
-    neovim              # best editor
-    ethtool             # ethtool
-    sops                # secrets management
-    age                 # encryption tool
-    tree-sitter         # grammars
-
-    # Environment
-    kitty               # Terminal emulator
-    wl-clipboard        # CLI interactions with wayland clipboard
-    grim                # Grab images from wayland
-    slurp               # Select region from wayland
-    kanata              # Keymap rebinds
-    wev                 # Keycode viewer
-    hyprpicker          # Color picker
-    localsend           # Share files between devices over wifi
-    dunst               # Notification daemon
-    udiskie             # Automount mass storage devices
-
-    # GUI tools
-    kdePackages.okular  # PDF viewer
-    kdePackages.gwenview# Image viewer
-    kdePackages.kdenlive # Video editor
-    orca-slicer         # STL slicer
-    meshlab             # Swiss army knife for meshes
-    thunderbird         # Email client
-    signal-desktop      # Messenger
-    vlc                 # Media player
-    inkscape            # Vector graphics editor
-    qalculate-gtk       # Calculator
-    krita               # Raster graphics editor
-    libreoffice-qt      # Office suite
-    ghidra              # Reverse engineering
-    kicad               # EDA suite
-    freecad-wayland     # CAD suite
-    solvespace          # CAD suite
-    blender             # Soft-body modelling
-    openscad            # Solid object modeling language
-    swappy              # Snapshot editor tool
-    pavucontrol         # Volume control
-    blueman             # Bluetooth control
-    ungoogled-chromium  # Chromium-based browser
-    klayout             # VLSI layout
-
-    # Devtools
-    rustup                                      # rust
-    texlive.combined.scheme-full                # LaTeX
-    (python312.withPackages (
-      ps:                                       # python
-      with ps; [
-        pip
-        numpy
-      ]
-    ))
-    uv                                          # python build system
-    clang                                       # Cxx compiler, LSP
-    clang-tools                                 # Cxx linter, formatter, etc
-    elan                                        # L∃∀N
-    typst                                       # Is LaTeX really that bad?
-    hugo                                        # Site generator
-    gnumake                                     # Good ol' make
-    gdb                                         # good debugger
-    nixfmt                                      # nix formatter
-    nodejs-slim_latest                          # hideous, used mostly for treesitter parsers
-
-    # Language servers
-    texlab                                      # LaTeX lsp
-    lua-language-server                         # lua lsp
-    nixd                                        # nix-lang lsp
-    ruff                                        # python linter
-    ty                                          # python type checker + lsp
-    tinymist                                    # typst lsp
-    beancount-language-server                   # beancount lsp
-    typescript-language-server                  # typescript lsp
-    tailwindcss-language-server                 # tailwind lsp
-    superhtml                                   # html lsp
-
-    # Fonts
-    inconsolata
-    nerd-fonts.symbols-only
-
-    # games
-    endless-sky                                 # Trading game
-    prismlauncher                               # Minecraft launcher
-
-    # One of the earliest memories I have is of of writing this program in the
-    # LOGO language.
-    #
-    #   repeat 36 [repeat 360 [forward 1 right 1] right 10]
-    #
-    # If you are reading this, try it out yourself!
-    # ucblogo
-  ];
-
+  # Keep the host and Pi sandbox tool sets in sync.
+  home.packages = import ./packages.nix { inherit pkgs; };
 
   home.pointerCursor = {
     name = "phinger-cursors-light";
@@ -192,20 +70,6 @@
         ".config/waybar/config.jsonc"               = "waybar/config.jsonc";
         ".config/waybar/style.css"                  = "waybar/style.css";
         ".config/dunst/dunstrc"                     = "dunst/dunstrc";
-        ".pi/agent/keybindings.json"                = "pi/agent/keybindings.json";
-        ".pi/agent/extensions/vim-mode.ts"          = "pi/agent/extensions/vim-mode.ts";
-      } // {
-        # jai's default config strips *_API_KEY, so re-export it.
-        #
-        # Also expose the directory containing the Wayland socket hard link
-        # created by the pi wrapper below.  jai's `dir` option only accepts
-        # directories, so exposing the socket directly would require sharing
-        # all of $XDG_RUNTIME_DIR (including D-Bus and Docker sockets).
-        ".jai/pi.conf".text = ''
-          conf .defaults
-          setenv OPENROUTER_API_KEY=''${OPENROUTER_API_KEY}
-          dir! ''${XDG_RUNTIME_DIR}/pi-clipboard
-        '';
       };
 
   # Launcher
@@ -224,31 +88,6 @@
   programs.zsh = {
     initContent = ''
       source ~/.old_zshrc
-
-      # Run pi inside a jai jail and inject the OpenRouter
-      # API key from sops-nix as an environment variable.
-      pi() {
-        local runtime_dir="''${XDG_RUNTIME_DIR:-/run/user/$UID}"
-        local clip_dir="$runtime_dir/pi-clipboard"
-        local wayland_socket="''${WAYLAND_DISPLAY:-wayland-0}"
-
-        # WAYLAND_DISPLAY may already be an absolute socket path.
-        [[ $wayland_socket = /* ]] || wayland_socket="$runtime_dir/$wayland_socket"
-
-        # jai can only export directories.  Hard-link the compositor's
-        # Wayland socket into a directory that pi.conf exposes. This gives 
-        # wl-copy/wl-paste clipboard access without the rest of
-        # $XDG_RUNTIME_DIR.
-        mkdir -p "$clip_dir"
-        local -a jail_env=( "OPENROUTER_API_KEY=$(cat ${config.sops.secrets."openrouter_api_key".path})" )
-        if [[ -S $wayland_socket ]] && ln -f "$wayland_socket" "$clip_dir/wayland"; then
-          jail_env+=( "WAYLAND_DISPLAY=$clip_dir/wayland" )
-        else
-          rm -f "$clip_dir/wayland"
-        fi
-
-        command env -u WAYLAND_DISPLAY "''${jail_env[@]}" jai pi "$@"
-      }
     '';
     enable = true;
   };
@@ -305,6 +144,4 @@
     age.keyFile = "/home/agentelement/.config/sops/age/keys.txt"; # must have no password!
     defaultSopsFile = ../configs/secrets/secrets.yaml;
   };
-
-  sops.secrets."openrouter_api_key" = { };
 }
