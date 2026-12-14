@@ -77,6 +77,9 @@ in
         OPENROUTER_API_KEY=$(<${pkgs.lib.escapeShellArg config.sops.secrets.openrouter_api_key.path})
         export OPENROUTER_API_KEY
         args+=(-e OPENROUTER_API_KEY)
+        TINFOIL_API_KEY=$(<${pkgs.lib.escapeShellArg config.sops.secrets.tinfoil_api_key.path})
+        export TINFOIL_API_KEY
+        args+=(-e TINFOIL_API_KEY)
         exec docker run --rm --cap-drop=ALL --security-opt=no-new-privileges \
           -v "$workspace:/workspace" -v "pi-state-''${project:0:24}:$agent" \
           -v "${../configs/pi/agent/keybindings.json}:$agent/keybindings.json:ro" \
