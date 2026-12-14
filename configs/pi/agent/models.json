@@ -1,0 +1,107 @@
+{
+  "$schema": "https://pi.dev/schemas/models.schema.json",
+  "providers": {
+    "tinfoil": {
+      "name": "Tinfoil",
+      "baseUrl": "https://inference.tinfoil.sh/v1",
+      "api": "openai-completions",
+      "apiKey": "$TINFOIL_API_KEY",
+      "compat": {
+        "thinkingFormat": "chat-template",
+        "chatTemplateKwargs": {
+          "thinking": { "$var": "thinking.enabled" },
+          "reasoning_effort": { "$var": "thinking.effort", "omitWhenOff": true }
+        }
+      },
+      "models": [
+        {
+          "id": "deepseek-v4-1-flash",
+          "name": "DeepSeek V4.1 Flash",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "minimal": null,
+            "medium": null,
+            "xhigh": "xhigh",
+            "max": "max"
+          },
+          "input": ["text", "image"],
+          "cost": { "input": 0.6, "output": 1.45, "cacheRead": 0.01, "cacheWrite": 0 },
+          "contextWindow": 1048576
+        },
+        {
+          "id": "glm-5-3",
+          "name": "GLM-5.3",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "minimal": null,
+            "medium": null,
+            "xhigh": null,
+            "max": "max"
+          },
+          "input": ["text"],
+          "cost": { "input": 1.8, "output": 5.75, "cacheRead": 0.45, "cacheWrite": 0 },
+          "contextWindow": 1048576
+        },
+        {
+          "id": "inkling-2-small",
+          "name": "Inkling 2 Small",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "xhigh": "xhigh",
+            "max": "max"
+          },
+          "input": ["text", "image"],
+          "cost": { "input": 0.3, "output": 1, "cacheRead": 0.03, "cacheWrite": 0 },
+          "contextWindow": 524288
+        },
+        {
+          "id": "kimi-k3-1-pro",
+          "name": "Kimi K3.1 Pro",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "minimal": null,
+            "medium": null,
+            "xhigh": null,
+            "max": "max"
+          },
+          "input": ["text", "image"],
+          "cost": { "input": 4, "output": 20, "cacheRead": 0.4, "cacheWrite": 0 },
+          "contextWindow": 1048576
+        },
+        {
+          "id": "gemma4-31b",
+          "name": "Gemma 4 31B",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "xhigh": "xhigh",
+            "max": "max"
+          },
+          "input": ["text", "image"],
+          "cost": { "input": 0.4, "output": 1, "cacheRead": 0, "cacheWrite": 0 },
+          "contextWindow": 262144
+        },
+        {
+          "id": "gpt-oss-120b",
+          "name": "GPT-OSS 120B",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "minimal": null,
+            "xhigh": null,
+            "max": null
+          },
+          "input": ["text"],
+          "cost": { "input": 0.15, "output": 0.6, "cacheRead": 0, "cacheWrite": 0 },
+          "contextWindow": 131072
+        },
+        {
+          "id": "llama3-3-70b",
+          "name": "Llama 3.3 70B",
+          "reasoning": false,
+          "input": ["text"],
+          "cost": { "input": 1.75, "output": 2.75, "cacheRead": 0, "cacheWrite": 0 },
+          "contextWindow": 131072
+        }
+      ]
+    }
+  }
+}
