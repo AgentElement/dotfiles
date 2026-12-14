@@ -71,6 +71,12 @@ require('gitsigns').setup {
 -- Theorem prover
 vim.g.lean_config = {
     mappings = true,
+    infoview = {
+        autoopen = true,
+        orientation = 'vertical',
+        width = 0.4,
+    },
+
     stderr = {
         enable = true,
         -- Height of the window
