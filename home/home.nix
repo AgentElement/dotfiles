@@ -188,7 +188,7 @@
         ".config/fuzzel/fuzzel.ini"                 = "fuzzel/fuzzel.ini";
         ".config/bg/earth.jpg"                      = "bg/earth.jpg";
         ".config/kanata/kanata.kbd"                 = "kanata/kanata.kbd";
-        ".config/hypr/hyprland.conf"                = "hypr/hyprland.conf";
+        ".config/hypr/hyprland.lua"                 = "hypr/hyprland.lua";
         ".config/waybar/config.jsonc"               = "waybar/config.jsonc";
         ".config/waybar/style.css"                  = "waybar/style.css";
         ".config/dunst/dunstrc"                     = "dunst/dunstrc";
