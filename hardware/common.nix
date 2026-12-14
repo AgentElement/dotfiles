@@ -92,8 +92,6 @@
     withUWSM = true;
   };
 
-  programs.jai-jail.enable = true;
-
   programs.uwsm.enable = true;
 
   programs.uwsm.waylandCompositors.hyprland = {
