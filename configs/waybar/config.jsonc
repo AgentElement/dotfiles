@@ -154,8 +154,8 @@
 
   "hyprland/workspaces": {
          "format": "{icon}{windows}",
-         "on-scroll-up": "hyprctl dispatch workspace m+1",
-         "on-scroll-down": "hyprctl dispatch workspace m-1",
+         "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"m+1\" })'",
+         "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"m-1\" })'",
          "window-rewrite-default": " ",
          "window-rewrite": {
              "class<firefox>": " 󰈹",
@@ -169,5 +169,4 @@
              "class<org.kde.okular>": " 󰈙"
          }
     },
-  }
 }
