@@ -276,6 +276,23 @@
   home.sessionVariables = {
     EDITOR = "nvim";
     XDG_CURRENT_DESKTOP = "Hyprland";
+    BROWSER = "firefox";
+  };
+
+  # Always open links and HTML files in Firefox, even with Chromium installed.
+  xdg.mimeApps = {
+    enable = true;
+    defaultApplications = {
+      "text/html" = [ "firefox.desktop" ];
+      "application/xhtml+xml" = [ "firefox.desktop" ];
+      "x-scheme-handler/http" = [ "firefox.desktop" ];
+      "x-scheme-handler/https" = [ "firefox.desktop" ];
+      "x-scheme-handler/about" = [ "firefox.desktop" ];
+      "x-scheme-handler/unknown" = [ "firefox.desktop" ];
+      # Keep Signal's existing URI handlers.
+      "x-scheme-handler/sgnl" = [ "signal.desktop" ];
+      "x-scheme-handler/signalcaptcha" = [ "signal.desktop" ];
+    };
   };
 
   # Media control for mpris-compatible media players (mpv, firefox, etc)
