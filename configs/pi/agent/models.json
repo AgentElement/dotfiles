@@ -29,6 +29,20 @@
           "contextWindow": 1048576
         },
         {
+          "id": "deepseek-v4-1-flash-1214",
+          "name": "DeepSeek V4.1 Flash 1214",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "minimal": null,
+            "medium": null,
+            "xhigh": "xhigh",
+            "max": "max"
+          },
+          "input": ["text", "image"],
+          "cost": { "input": 0.6, "output": 1.45, "cacheRead": 0.01, "cacheWrite": 0 },
+          "contextWindow": 1048576
+        },
+        {
           "id": "glm-5-3",
           "name": "GLM-5.3",
           "reasoning": true,
