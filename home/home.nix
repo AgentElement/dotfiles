@@ -6,6 +6,13 @@
   pkgs,
   ...
 }:
+let
+  playwrightBrowsers = pkgs.playwright-driver.selectBrowsers {
+    withFirefox = false;
+    withWebkit = false;
+    withFfmpeg = false;
+  };
+in
 {
   imports = [
     ./firefox.nix
@@ -116,6 +123,8 @@
     EDITOR = "nvim";
     XDG_CURRENT_DESKTOP = "Hyprland";
     BROWSER = "firefox";
+    # Nix packages Playwright browsers separately from the Python library.
+    PLAYWRIGHT_BROWSERS_PATH = "${playwrightBrowsers}";
   };
 
   # Always open links and HTML files in Firefox, even with Chromium installed.

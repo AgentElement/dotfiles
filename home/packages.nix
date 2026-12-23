@@ -19,9 +19,14 @@ with pkgs;
   fd                  # Fuzzy find
   ripgrep             # Fuzzy grep
   jq                  # JSON processor
+  which               # Locate a command
+  curl                # curl
+  wget                # wget
+  yt-dlp              # youtube downloader
   calcurse            # Calendar
   pdftk               # PDF toolkit
   pandoc              # Document converter
+  poppler-utils       # pdftotext
   imagemagick         # Image manipulation suite
   playerctl           # Manage media players implementing the MPRIS dbus spec
   android-file-transfer# Transfer files from android devices.
@@ -82,6 +87,7 @@ with pkgs;
     with ps; [
       pip
       numpy
+      playwright
     ]
   ))
   uv                                          # python build system
