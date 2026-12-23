@@ -69,6 +69,26 @@
     gnupg
     podman
     podman-compose
+
+    # wrap eddie with login credentials passed in as environment vars
+    pkgs.eddie
+    (pkgs.hiPrio (
+      pkgs.writeShellApplication {
+        name = "eddie-cli";
+        text = ''
+          if [[ $EUID -ne 0 ]]; then
+            echo "eddie-cli: run this as root" >&2
+            exit 1
+          fi
+
+          EDDIE_LOGIN=$(<${config.sops.secrets.airvpn_login.path})
+          EDDIE_PASSWORD=$(<${config.sops.secrets.airvpn_password.path})
+          export EDDIE_LOGIN EDDIE_PASSWORD
+
+          exec ${pkgs.eddie}/bin/eddie-cli "$@"
+        '';
+      }
+    ))
   ];
 
   programs.gnupg.agent = {
@@ -123,4 +143,14 @@
   # Ban hosts that cause multiple authentication errors
   services.fail2ban.enable = true;
 
+  # for eddie-cli
+  boot.kernelModules = [ "tun" ];
+  services.resolved.enable = true;
+  security.polkit.enablePkexecWrapper = true;
+
+  sops = {
+    age.keyFile = "/home/agentelement/.config/sops/age/keys.txt";
+    secrets.airvpn_login.sopsFile = ../configs/secrets/secrets.yaml;
+    secrets.airvpn_password.sopsFile = ../configs/secrets/secrets.yaml;
+  };
 }

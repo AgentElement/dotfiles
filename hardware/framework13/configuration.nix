@@ -134,13 +134,6 @@
     }
   ];
 
-
-  # eddie (airvpn)
-  environment.systemPackages = [ pkgs.eddie ];
-  boot.kernelModules = [ "tun" ];
-  services.resolved.enable = true;
-  security.polkit.enablePkexecWrapper = true;
-
   virtualisation.docker.rootless = {
     enable = true;
     setSocketVariable = true;
