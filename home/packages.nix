@@ -78,6 +78,7 @@ with pkgs;
   blueman             # Bluetooth control
   ungoogled-chromium  # Chromium-based browser
   klayout             # VLSI layout
+  tutanota-desktop    # tuta email client
 
   # Devtools
   rustup                                      # rust
