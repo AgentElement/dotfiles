@@ -1,3 +1,7 @@
+{
+    admin off
+}
+
 # Wireguard peers with last bit < 128 are allowed access media hosting and services.
 # Peers with last bit >= 128 access only services.
 
