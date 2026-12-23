@@ -141,13 +141,9 @@
   services.resolved.enable = true;
   security.polkit.enablePkexecWrapper = true;
 
-  virtualisation.docker = {
+  virtualisation.docker.rootless = {
     enable = true;
-    storageDriver = "btrfs";
-    rootless = {
-      enable = true;
-      setSocketVariable = true;
-    };
+    setSocketVariable = true;
   };
 
   # This option defines the first version of NixOS you have installed on this particular machine,

@@ -131,9 +131,6 @@
     containers.enable = true;
     podman = {
       enable = true;
-      dockerCompat = true;
-      # extraPackages = with pkgs; [ podman-compose ];
-      # Required for containers under podman-compose to be able to talk to each other.
       defaultNetwork.settings.dns_enabled = true;
     };
   };
@@ -154,7 +151,8 @@
     useDefaultShell = true;
 
     openssh.authorizedKeys.keys = [
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFWIeSdwVs2pHSyZuVUNZG/zhW97VrVaQAp5ZYZMDjx8 root@delta"
+      # only nix's build protocol can use this key
+      "restrict,command=\"${config.nix.package}/bin/nix-store --serve --write\" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFWIeSdwVs2pHSyZuVUNZG/zhW97VrVaQAp5ZYZMDjx8 root@delta"
     ];
   };
 
