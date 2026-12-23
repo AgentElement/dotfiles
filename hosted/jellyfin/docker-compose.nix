@@ -12,7 +12,6 @@
   virtualisation.podman = {
     enable = true;
     autoPrune.enable = true;
-    dockerCompat = true;
   };
 
   # Enable container name DNS for all Podman networks.
