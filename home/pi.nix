@@ -1,5 +1,11 @@
 { config, pkgs, ... }:
 let
+  playwrightBrowsers = pkgs.playwright-driver.selectBrowsers {
+    withFirefox = false;
+    withWebkit = false;
+    withFfmpeg = false;
+  };
+
   # tools required by the sandbox itself
   sandboxPackages = with pkgs; [
     bashInteractive
@@ -10,11 +16,45 @@ let
     gitMinimal
     pi-coding-agent
   ];
+  # NixOS provides these through environment.defaultPackages on the host, but
+  # the container only exposes packages explicitly linked into its buildEnv.
+  basePackages = with pkgs; [
+    bc
+    bzip2
+    cpio
+    diffutils
+    file
+    gawk
+    gnupatch
+    gnutar
+    gzip
+    iproute2
+    iputils
+    less
+    lsof
+    man-db
+    nano
+    netcat-openbsd
+    openssh
+    openssl
+    procps
+    psmisc
+    rsync
+    strace
+    time
+    tmux
+    tree
+    util-linux
+    vim
+    which
+    xz
+    zstd
+  ];
   # give pi access to all tools on this system
   userPackages = import ./packages.nix { inherit pkgs; };
   root = pkgs.buildEnv {
     name = "pi-container-tools";
-    paths = sandboxPackages ++ userPackages;
+    paths = sandboxPackages ++ basePackages ++ userPackages;
     pathsToLink = [ "/bin" ];
   };
   image = pkgs.dockerTools.streamLayeredImage {
@@ -25,6 +65,7 @@ let
       pkgs.dockerTools.binSh
       pkgs.dockerTools.usrBinEnv
       pkgs.dockerTools.caCertificates
+      playwrightBrowsers
     ];
     extraCommands = ''
       mkdir -p tmp home/pi workspace
@@ -38,6 +79,7 @@ let
         "PATH=/bin"
         "SHELL=/bin/bash"
         "SSL_CERT_FILE=/etc/ssl/certs/ca-bundle.crt"
+        "PLAYWRIGHT_BROWSERS_PATH=${playwrightBrowsers}"
       ];
     };
   };
@@ -53,10 +95,64 @@ in
         pkgs.coreutils
       ];
       text = ''
-        workspace=$(pwd -P)
-        if [[ "$HOME/" == "''${workspace%/}/"* ]]; then
-          echo 'pi cannot run in home or its parents' >&2
+        reject_workspace() {
+          echo "pi: refusing workspace '$1': $2" >&2
           exit 1
+        }
+
+        workspace=$(pwd -P)
+
+        # Docker's -v parser uses ':' and ','; an exotic directory name could
+        # otherwise alter the mount specification.
+        case "$workspace" in
+          *:*|*,*|*$'\n'*)
+            reject_workspace "$workspace" "path contains ':', ',' or a newline"
+            ;;
+        esac
+
+        # Never expose host runtime/socket directories, system state, or other
+        # users' homes to the agent.
+        case "$workspace" in
+          /|/run|/run/*|/tmp|/tmp/*|/etc|/etc/*|/proc|/proc/*|/sys|/sys/*|\
+          /dev|/dev/*|/boot|/boot/*|/nix|/nix/*|/root|/root/*|\
+          /usr|/usr/*|/bin|/bin/*|/sbin|/sbin/*|/lib|/lib/*|/lib32|/lib32/*|\
+          /lib64|/lib64/*|/var|/var/*)
+            reject_workspace "$workspace" "protected system path"
+            ;;
+        esac
+
+        if [[ "$HOME/" == "''${workspace%/}/"* ]]; then
+          reject_workspace "$workspace" "home or an ancestor of home"
+        fi
+
+        if [[ "$workspace" == /home/* && "$workspace" != "$HOME"/* ]]; then
+          reject_workspace "$workspace" "another user's home"
+        fi
+
+        if [[ -n "''${XDG_RUNTIME_DIR:-}" ]]; then
+          case "$workspace" in
+            "$XDG_RUNTIME_DIR"|"$XDG_RUNTIME_DIR"/*)
+              reject_workspace "$workspace" "XDG_RUNTIME_DIR contains runtime sockets"
+              ;;
+          esac
+        fi
+
+        if [[ "$workspace" == "$HOME/"* ]]; then
+          rel="''${workspace#"$HOME"/}"
+          first="''${rel%%/*}"
+
+          case "$first" in
+            .*)
+              # ~/dotfiles is the intentional source tree; all other hidden
+              # home directories contain credentials, cache, or app state.
+              if [[ "$workspace" != "$HOME/dotfiles" && "$workspace" != "$HOME/dotfiles/"* ]]; then
+                reject_workspace "$workspace" "hidden home directory"
+              fi
+              ;;
+            secrets|serve)
+              reject_workspace "$workspace" "private key or service-data directory"
+              ;;
+          esac
         fi
 
         # Container uid 0 maps to the invoking user on rootless Docker.
