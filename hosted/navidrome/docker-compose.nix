@@ -27,7 +27,7 @@
       "/storage/media/Music/albums/:/music:ro"
     ];
     ports = [
-      "4533:4533/tcp"
+      "127.0.0.1:4533:4533/tcp"
     ];
     user = "1000:1000";
     log-driver = "journald";
