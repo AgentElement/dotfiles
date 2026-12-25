@@ -93,7 +93,7 @@
   };
 
   sops = {
-    age.keyFile = "/home/agentelement/.config/sops/age/keys.txt";
+    age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
     defaultSopsFile = ../../hosted/secrets/secrets.yaml;
   };
 
