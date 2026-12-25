@@ -5,6 +5,16 @@
   additions = final: prev: import ../pkgs final.pkgs;
 
   modifications = final: prev: {
+    # ah yes, unstable llm inference
+    llama-cpp = prev.llama-cpp.overrideAttrs (old: {
+      version = "1.2.0-unstable-2026-12-25";
+      src = prev.fetchFromGitHub {
+        owner = "ggml-org";
+        repo = "llama.cpp";
+        rev = "26d4e0308aaf6f47f3e44d93fd4086f0692ee86a"; # b13714
+        hash = "sha256-582UvYFUXTHjpVBuL0Q6INJD5gElJaiXX9e7wwBIUKg=";
+      };
+    });
     # This overlay passes a few arguments to the signal-desktop binary
     # in the signal-desktop.desktop file. The postInstall hook executes
     # *before* the preFixup in
