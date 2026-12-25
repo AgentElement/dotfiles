@@ -103,7 +103,7 @@
     configFile = ../../hosted/caddy/Caddyfile;
     package = pkgs.caddy.withPlugins {
       plugins = [ "github.com/caddy-dns/namecheap@v1.0.0" ];
-      hash = "sha256-GuYIhDlUThYXTG02O4W0lTc5fnramYbtYnpCwx9v4rE=";
+      hash = "sha256-TqwI6zjL4OSyRCN8xgAhDmRY9TuVd4atNW5t4da434k=";
     };
   };
 
