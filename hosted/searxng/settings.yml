@@ -21,10 +21,142 @@ search:
   suspended_times:
     # Engine suspension time after error (in seconds)
     SearxEngineAccessDenied: 60
+    SearxEngineCaptcha: 300
+    SearxEngineTooManyRequests: 120
+    cf_SearxEngineCaptcha: 300
+    cf_SearxEngineAccessDenied: 120
+    recaptcha_SearxEngineCaptcha: 300
+
+
+# Communication with search engines
+outgoing:
+  request_timeout: 5.0
+  max_request_timeout: 12.0
+  retries: 1
+  retry_on_http_error: [403, 429]
+  # No proxy configured: keep outgoing traffic on the host's direct connection.
 
 valkey:
   url: valkey://valkey:6379/0
 
 engines:
+  # bad engines
   - name: google
     disabled: true
+  - name: bing
+    disabled: true
+
+  # Wikipedia is a reference source, not a general web search engine.
+  - name: wikipedia
+    disabled: false
+    weight: 1.5
+
+  # Brave is bleh but privacy-preservin enough
+  - name: brave
+    disabled: false
+  - name: brave.images
+    disabled: false
+  - name: brave.videos
+    disabled: false
+  - name: brave.news
+    disabled: false
+
+  # DuckDuckGo
+  - name: duckduckgo
+    disabled: false
+  - name: duckduckgo web
+    disabled: false
+  - name: duckduckgo images
+    disabled: false
+  - name: duckduckgo videos
+    disabled: false
+  - name: duckduckgo news
+    disabled: false
+  - name: duckduckgo weather
+    disabled: false
+  - name: ddg definitions
+    disabled: false
+
+  # Startpage currently requires anubis
+  - name: startpage
+    disabled: false
+    inactive: false
+  - name: startpage news
+    disabled: false
+    inactive: false
+  - name: startpage images
+    disabled: false
+    inactive: false
+
+  # Qwant
+  - name: qwant
+    disabled: false
+  - name: qwant news
+    disabled: false
+  - name: qwant images
+    disabled: false
+  - name: qwant videos
+    disabled: false
+
+  # Mojeek (independent index; proof-of-work captcha)
+  - name: mojeek
+    disabled: false
+    inactive: false
+  - name: mojeek images
+    disabled: false
+    inactive: false
+  - name: mojeek news
+    disabled: false
+    inactive: false
+
+  # Fireball (German privacy-focused engine)
+  - name: fireball
+    disabled: false
+  - name: fireball news
+    disabled: false
+  - name: fireball videos
+    disabled: false
+
+  # Marginalia (independent/open source). "public" is rate-limited; get a
+  # personal key at https://about.marginalia-search.com/article/api/ if needed.
+  - name: marginalia
+    disabled: false
+    inactive: false
+    api_key: "public"
+
+  # Swisscows
+  - name: swisscows
+    disabled: false
+    inactive: false
+  - name: swisscows images
+    disabled: false
+    inactive: false
+  - name: swisscows videos
+    disabled: false
+    inactive: false
+  - name: swisscows news
+    disabled: false
+    inactive: false
+
+  # Neosearch (privacy-first alternative)
+  - name: neosearch
+    disabled: false
+    inactive: false
+
+  # Mwmbl (non-profit, ad-free, open source)
+  - name: mwmbl
+    disabled: false
+
+  # Wiby (curated small-web search)
+  - name: wiby
+    disabled: false
+
+  # YaCy (decentralized P2P search)
+  - name: yacy
+    disabled: false
+  - name: yacy images
+    disabled: false
+
+  # Yep (privacy-oriented search by Ahrefs)
+  - name: yep
+    disabled: false
