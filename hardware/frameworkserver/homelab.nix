@@ -111,6 +111,7 @@
   # Enable caddy with namecheap api plugin for SSL certs
   services.caddy = {
     enable = true;
+    enableReload = false;
     configFile = ../../hosted/caddy/Caddyfile;
     package = pkgs.caddy.withPlugins {
       plugins = [ "github.com/caddy-dns/namecheap@v1.0.0" ];
