@@ -11,9 +11,11 @@
 {
 
   # The immich lib lives here, so declaratively create it
-  # systemd.tmpfiles.rules = [
-  #   "d /home/agentelement/serve/immich/library 0755 agentelement users - -"
-  # ];
+  systemd.tmpfiles.rules = [
+    "d /home/agentelement/serve/immich 0755 agentelement users - -"
+    "d /home/agentelement/serve/immich/cache 0755 agentelement users - -"
+    "d /home/agentelement/serve/immich/library 0755 agentelement users - -"
+  ];
 
   # Runtime
   virtualisation.podman = {
@@ -40,13 +42,13 @@
 
   # Containers
   virtualisation.oci-containers.containers."immich_machine_learning" = {
-    image = "ghcr.io/immich-app/immich-machine-learning:v2";
+    image = "ghcr.io/immich-app/immich-machine-learning:v4";
     environmentFiles = [ config.sops.templates."immich.env".path ];
     environment = {
       "DB_DATABASE_NAME" = "immich";
       "DB_DATA_LOCATION" = "./postgres";
       "DB_USERNAME" = "postgres";
-      "IMMICH_VERSION" = "v2";
+      "IMMICH_VERSION" = "v4";
       "UPLOAD_LOCATION" = "./library";
     };
     volumes = [
@@ -78,7 +80,9 @@
     ];
   };
   virtualisation.oci-containers.containers."immich_postgres" = {
-    image = "ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23";
+    # -upgrade performs the one-time pg14 -> pg19 data migration. Once it has
+    # completed successfully, switch to 19-vectorchord1.5.0 (without -upgrade).
+    image = "ghcr.io/immich-app/postgres:19-vectorchord1.5.0-upgrade";
     environmentFiles = [ config.sops.templates."immich.env".path ]; # Decrypts POSTGRES_PASSWORD
     environment = {
       "POSTGRES_DB" = "immich";
@@ -115,10 +119,10 @@
     ];
   };
   virtualisation.oci-containers.containers."immich_redis" = {
-    image = "docker.io/valkey/valkey:9@sha256:3b55fbaa0cd93cf0d9d961f405e4dfcc70efe325e2d84da207a0a8e6d8fde4f9";
+    image = "docker.io/valkey/valkey:9@sha256:4f4df4329a2987d49cc51196136f523cbba2f8bd331cca23a7d85ca058e2d28d";
     log-driver = "journald";
     extraOptions = [
-      "--health-cmd=redis-cli ping || exit 1"
+      "--health-cmd=redis-cli ping | grep -q PONG || exit 1"
       "--network-alias=redis"
       "--network=immich_default"
     ];
@@ -141,17 +145,18 @@
     ];
   };
   virtualisation.oci-containers.containers."immich_server" = {
-    image = "ghcr.io/immich-app/immich-server:v2";
+    image = "ghcr.io/immich-app/immich-server:v4";
     environmentFiles = [ config.sops.templates."immich.env".path ];
     environment = {
       "DB_DATABASE_NAME" = "immich";
       "DB_DATA_LOCATION" = "./postgres";
       "DB_USERNAME" = "postgres";
-      "IMMICH_VERSION" = "v2";
+      "IMMICH_VERSION" = "v4";
       "UPLOAD_LOCATION" = "/data";
     };
     volumes = [
       "/etc/localtime:/etc/localtime:ro"
+      "/home/agentelement/serve/immich/cache:/cache:rw"
       "/home/agentelement/serve/immich/library:/data:rw"
     ];
     ports = [
