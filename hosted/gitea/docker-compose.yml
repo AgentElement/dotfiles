@@ -1,0 +1,61 @@
+# This file does not describe the state of the running configuration.
+# That is described in docker-compose.nix. This file was run through
+# compose2nix to generate the initial docker-compose.nix, then modified.
+
+networks:
+  gitea:
+    external: false
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+
+services:
+  server:
+    image: docker.gitea.com/gitea:28.5.0-rootless
+    restart: always
+    networks:
+      - gitea
+    volumes:
+      - /home/agentelement/serve/gitea/data:/var/lib/gitea
+      - /home/agentelement/serve/gitea/config:/etc/gitea
+      - /etc/localtime:/etc/localtime:ro
+    ports:
+      # HTTP is only accessible through Caddy on the same host.
+      - "127.0.0.1:3001:3000"
+      # SSH is only exposed on the WireGuard and LAN addresses. Never
+      # loopback or the public interface.
+      - "10.10.10.1:2222:2222"
+      - "10.2.71.8:2222:2222"
+    env_file:
+      - gitea.env
+    environment:
+      GITEA__server__DOMAIN: gitea.local.agentelement.net
+      GITEA__server__ROOT_URL: https://gitea.local.agentelement.net/
+      GITEA__server__HTTP_PORT: "3000"
+      GITEA__server__SSH_DOMAIN: gitea.local.agentelement.net
+      GITEA__server__SSH_PORT: "2222"
+      GITEA__server__SSH_LISTEN_PORT: "2222"
+      GITEA__server__START_SSH_SERVER: "true"
+      GITEA__server__LFS_START_SERVER: "true"
+      GITEA__server__LANDING_PAGE: login
+      GITEA__security__INSTALL_LOCK: "true"
+      GITEA__security__MIN_PASSWORD_LENGTH: "12"
+      GITEA__security__DISABLE_GIT_HOOKS: "true"
+      GITEA__service__DISABLE_REGISTRATION: "true"
+      GITEA__service__REQUIRE_SIGNIN_VIEW: "true"
+      GITEA__service__DEFAULT_KEEP_EMAIL_PRIVATE: "true"
+      GITEA__openid__ENABLE_OPENID_SIGNIN: "false"
+      GITEA__openid__ENABLE_OPENID_SIGNUP: "false"
+      GITEA__session__COOKIE_SECURE: "true"
+      GITEA__repository__DEFAULT_PRIVATE: private
+      GITEA__repository__ENABLE_PUSH_CREATE_USER: "false"
+      GITEA__repository__ENABLE_PUSH_CREATE_ORG: "false"
+      GITEA__actions__ENABLED: "false"
+    logging:
+      options:
+        max-size: "1G"
+        max-file: "4"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
