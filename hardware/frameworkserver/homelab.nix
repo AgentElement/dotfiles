@@ -12,6 +12,7 @@
     ../../hosted/immich/docker-compose.nix
     ../../hosted/jellyfin/docker-compose.nix
     ../../hosted/navidrome/docker-compose.nix
+    ../../hosted/gitea/docker-compose.nix
   ];
   # Wireguard tunnel
   networking.wg-quick.interfaces.wg-homelab = {
@@ -55,6 +56,16 @@
   };
 
   networking.firewall.allowedUDPPorts = [ 51820 ];
+  # Gitea SSH is allowed from the LAN and WireGuard subnets only.
+  networking.firewall.extraInputRules = ''
+    ip saddr { 10.2.71.0/24, 10.10.10.0/24 } tcp dport 2222 accept
+  '';
+
+  # The Gitea container binds its SSH port to the WireGuard and LAN addresses.
+  systemd.services."podman-gitea-server" = {
+    after = [ "wg-quick-wg-homelab.service" ];
+    requires = [ "wg-quick-wg-homelab.service" ];
+  };
 
   networking.firewall.trustedInterfaces = [ "thunderbolt0" ];
   networking.interfaces.thunderbolt0 = {
