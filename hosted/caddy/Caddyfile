@@ -60,6 +60,11 @@ llm.local.agentelement.net {
     reverse_proxy localhost:8080
 }
 
+gitea.local.agentelement.net {
+    import services
+    reverse_proxy localhost:3001
+}
+
 # Open to all
 searxng.local.agentelement.net {
     reverse_proxy localhost:8888
