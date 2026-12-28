@@ -41,6 +41,8 @@
 
   # The agentelement user (hey, that's me!)
   users.users.agentelement = {
+    # disabling linger breaks nix-rebuild
+    linger = true;
     isNormalUser = true;
     extraGroups = [
       "dialout"
