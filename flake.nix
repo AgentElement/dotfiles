@@ -60,6 +60,7 @@
             inherit inputs outputs;
           };
           modules = [
+            nixos-hardware.nixosModules.framework-desktop-amd-ai-max-300-series
             ./hardware/frameworkdesktop/configuration.nix
             sops-nix.nixosModules.sops
           ];
@@ -69,6 +70,7 @@
             inherit inputs outputs;
           };
           modules = [
+            nixos-hardware.nixosModules.framework-desktop-amd-ai-max-300-series
             ./hardware/frameworkserver/configuration.nix
             sops-nix.nixosModules.sops
           ];
