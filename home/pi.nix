@@ -176,8 +176,12 @@ in
         TINFOIL_API_KEY=$(<${pkgs.lib.escapeShellArg config.sops.secrets.tinfoil_api_key.path})
         export TINFOIL_API_KEY
         args+=(-e TINFOIL_API_KEY)
+        LLAMA_BASE_URL=https://llm.local.agentelement.net
+        export LLAMA_BASE_URL
+        args+=(-e LLAMA_BASE_URL)
         exec docker run --rm --cap-drop=ALL --security-opt=no-new-privileges \
           -v "$workspace:/workspace" -v "pi-state-''${project:0:24}:$agent" \
+          -v "${../configs/pi/agent/settings.json}:$agent/settings.json:ro" \
           -v "${../configs/pi/agent/keybindings.json}:$agent/keybindings.json:ro" \
           -v "${../configs/pi/agent/models.json}:$agent/models.json:ro" \
           -v "${../configs/pi/agent/extensions/vim-mode.ts}:$agent/extensions/vim-mode.ts:ro" \

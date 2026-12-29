@@ -1,0 +1,9 @@
+{
+  "$schema": "https://pi.dev/schemas/settings.schema.json",
+  "lastChangelogVersion": "1.12.0",
+  "defaultProvider": "llama.cpp",
+  "enabledModels": [
+    "llama.cpp/*",
+    "tinfoil/*"
+  ]
+}
