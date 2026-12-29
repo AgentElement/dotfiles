@@ -82,8 +82,8 @@ with pkgs;
 
   # Devtools
   rustup                                      # rust
-  texlive.combined.scheme-full                # LaTeX
-  (python312.withPackages (
+  texliveMedium                               # LaTeX
+  (python3.withPackages (
     ps:                                       # python
     with ps; [
       pip
