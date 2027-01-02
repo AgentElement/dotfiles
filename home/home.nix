@@ -33,7 +33,11 @@ in
   };
 
   # Keep the host and Pi sandbox tool sets in sync.
-  home.packages = import ./packages.nix { inherit pkgs; };
+  home.packages =
+    let
+      packageSets = import ./packages.nix { inherit pkgs; };
+    in
+    packageSets.global ++ packageSets.interactive;
 
   home.pointerCursor = {
     name = "phinger-cursors-light";

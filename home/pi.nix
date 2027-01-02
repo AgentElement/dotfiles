@@ -50,8 +50,8 @@ let
     xz
     zstd
   ];
-  # give pi access to all tools on this system
-  userPackages = import ./packages.nix { inherit pkgs; };
+  # give pi access to the global tools shared with this system
+  userPackages = (import ./packages.nix { inherit pkgs; }).global;
   root = pkgs.buildEnv {
     name = "pi-container-tools";
     paths = sandboxPackages ++ basePackages ++ userPackages;
